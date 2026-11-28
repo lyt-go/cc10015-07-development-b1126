@@ -11,7 +11,7 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/data/modules.ts              19个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
@@ -56,6 +56,7 @@ npm run dev
 | 采样记录 | `sampling_record` | 采样单 | 采样站位、采样深度、样品类型 |
 | 水文测量 | `hydro_measure` | 水文剖面 | 测量站位、温度剖面、盐度剖面 |
 | 生物拖网 | `bio_trawl` | 拖网记录 | 拖网站位、网具型号、拖网深度 |
+| 托盘交接 | `tray_handover` | 托盘交接单 | 交接单号、来源拖网、托盘清单 |
 | 沉积物采样 | `sediment_sample` | 沉积物样品 | 采样站位、采样深度、柱状长度 |
 | 数据质控 | `data_qc` | 质控记录 | 数据来源、质控标准、异常值个数 |
 | 队员排班 | `crew_schedule` | 排班表 | 队员姓名、岗位职责、作业时段 |

@@ -29,3 +29,23 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class TraySignPayload(BaseModel):
+    """库管签收：可指定盘号子集；缺省为整单未签收盘。"""
+
+    keeper: str = ""
+    tray_nos: list[str] | None = None
+
+
+class TrayRejectPayload(BaseModel):
+    tray_nos: list[str] | None = None
+    reason: str = "库管拒收"
+
+
+class TrayRelabelPayload(BaseModel):
+    """改签：actor=sorter 分拣台 / keeper 库管。"""
+
+    tray_no: str
+    label: str
+    actor: str = "sorter"

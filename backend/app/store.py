@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import copy
 import threading
 import time
 from typing import Any
@@ -26,8 +27,10 @@ class Store:
         self._seed()
 
     def _seed(self) -> None:
+        # 深拷贝：托盘交接单等模块的记录含嵌套明细（trays 列表），
+        # 浅拷贝会让 reset 后的数据与种子共享同一份明细对象。
         self._tables = {
-            name: [dict(row) for row in rows] for name, rows in SEED_ROWS.items()
+            name: copy.deepcopy(rows) for name, rows in SEED_ROWS.items()
         }
         self._idempotent_keys.clear()
         self._rollback_log.clear()
@@ -42,6 +45,10 @@ class Store:
             if key not in self._locks:
                 self._locks[key] = threading.Lock()
             return self._locks[key]
+
+    def lock_for(self, key: str) -> threading.Lock:
+        """按业务键获取互斥锁，供领域服务串行化跨模块操作（如签收与改签并发）。"""
+        return self._get_lock(key)
 
     def module_names(self) -> list[str]:
         return sorted(self._tables)

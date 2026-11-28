@@ -8,6 +8,7 @@ from app.services.equipment_manifest import EquipmentManifestService
 from app.services.sampling_record import SamplingRecordService
 from app.services.hydro_measure import HydroMeasureService
 from app.services.bio_trawl import BioTrawlService
+from app.services.tray_handover import TrayHandoverService
 from app.services.sediment_sample import SedimentSampleService
 from app.services.data_qc import DataQcService
 from app.services.crew_schedule import CrewScheduleService
@@ -28,6 +29,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "sampling_record": SamplingRecordService(),
     "hydro_measure": HydroMeasureService(),
     "bio_trawl": BioTrawlService(),
+    "tray_handover": TrayHandoverService(),
     "sediment_sample": SedimentSampleService(),
     "data_qc": DataQcService(),
     "crew_schedule": CrewScheduleService(),

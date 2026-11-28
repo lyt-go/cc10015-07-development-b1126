@@ -81,6 +81,16 @@ def module_snapshot(module: str) -> dict[str, Any]:
         cross["bio_samples"] = bio_samples
         equip_rows = store.rows("equipment_manifest")
         cross["total_equipment"] = len(equip_rows)
+        # 托盘交接退回、待分拣员处理的盘数
+        cross["pending_trays"] = sum(int(r.get("待处理盘数") or 0) for r in store.rows("bio_trawl"))
+        cross["handover_orders"] = len(store.rows("tray_handover"))
+    elif module == "tray_handover":
+        trays_all = [t for r in store.rows("tray_handover") for t in (r.get("trays") or [])]
+        cross["signed_trays"] = sum(1 for t in trays_all if t.get("state") == "已签收")
+        cross["rejected_trays"] = sum(1 for t in trays_all if t.get("state") == "已拒收")
+        cross["pending_trays"] = sum(1 for t in trays_all if t.get("state") == "待签收")
+        cross["checked_in_samples"] = sum(
+            1 for r in store.rows("sample_registry") if r.get("synced_from") == "tray_handover")
     elif module == "sediment_sample":
         sedi_registry = sum(1 for r in store.rows("sample_registry") if r.get("样品类型") == "沉积物")
         cross["sediment_registry"] = sedi_registry
@@ -93,6 +103,8 @@ def module_snapshot(module: str) -> dict[str, Any]:
         cross["synced_from_bio"] = from_bio
         cross["bio_source"] = from_bio
         cross["sediment_source"] = sum(1 for r in store.rows("sample_registry") if r.get("样品类型") == "沉积物")
+        cross["from_tray_handover"] = sum(
+            1 for r in store.rows("sample_registry") if r.get("synced_from") == "tray_handover")
     elif module == "results_compile":
         transfer_rows = store.rows("data_transfer")
         completed = sum(1 for r in transfer_rows if r.get("status") == "已完成")
@@ -125,7 +137,10 @@ def cross_links() -> dict[str, Any]:
                           {"target": "weather_obs", "label": "气象海况", "field": "severe_weather", "desc": "恶劣海况影响站位可作业性"}],
         "sampling_record": [{"target": "sample_registry", "label": "样品登记入库", "field": "checked_in_samples", "desc": "采样入库后自动同步样品登记状态"}],
         "hydro_measure": [{"target": "data_qc", "label": "质控流程", "field": "pending_qc_count", "desc": "上传水文剖面后自动触发质控"}],
-        "bio_trawl": [{"target": "sample_registry", "label": "样品登记", "field": "synced_from", "desc": "分拣后自动登记生物样品"}],
+        "bio_trawl": [{"target": "sample_registry", "label": "样品登记", "field": "synced_from", "desc": "分拣后自动登记生物样品"},
+                      {"target": "tray_handover", "label": "托盘交接", "field": "pending_trays", "desc": "交接退回的托盘计入拖网待处理盘数"}],
+        "tray_handover": [{"target": "sample_registry", "label": "托盘入库", "field": "checked_in_samples", "desc": "验收合格的托盘登记入库并分配货位"},
+                          {"target": "bio_trawl", "label": "退回拖网", "field": "rejected_trays", "desc": "缺标签或拒收的托盘退回原拖网记录"}],
         "sediment_sample": [{"target": "sample_registry", "label": "样品信息更新", "field": "save_method", "desc": "分割样品后更新登记信息"}],
         "instrument_calib": [{"target": "equipment_manifest", "label": "设备停用", "field": "disabled_equipment", "desc": "校准不合格自动停用设备"}],
         "data_transfer": [{"target": "results_compile", "label": "成果完整度", "field": "compile_complete_count", "desc": "传输完成更新汇编数据完整度"}],
